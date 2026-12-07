@@ -1,0 +1,1027 @@
+{
+ "schema": "worldground3d_recipe",
+ "name": "ablation",
+ "sampling_mode": "budgeted",
+ "seed": 42,
+ "pad_to_multiple": 512,
+ "fraction": 0.1,
+ "budget": {"rows": 4475062, "padded_rows": 4475392, "global_batch": 512, "steps": 8741},
+ "category_pools": "category_pools.json",
+ "defaults": {
+  "dataset_schema": "groundverse3d_dedup",
+  "package_root_env": "GROUNDING_TRAINING_DATA_ROOT",
+  "package_sha256": "b7730c765c3a5d0166cf9a9a017215528518a2faeb26753b08e9933d19336455",
+  "allowed_splits": ["train", "train_*", "val"],
+  "exclude_splits": ["test"],
+  "partial_3d_supervision": true,
+  "omni3d_quality_policy": "package",
+  "omni3d_2d_policy": "package",
+  "depth_supervision": {"enabled": true, "missing_policy": "keep_detection_skip_auxiliary", "source": "native_depth_plus_verified_ldcm"},
+  "referring": {"enabled": false}
+ },
+ "tasks": [
+  {
+   "repeat": 6,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "3eed",
+     "split": "train",
+     "partition": "data/3eed/train",
+     "frames": 9046,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 9975, "selected_query_rows": 9975},
+     "keep_probability": 1.0,
+     "category_pool": "3eed/train"
+    }
+   ]
+  },
+  {
+   "repeat": 6,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "3eed",
+     "split": "train",
+     "partition": "data/3eed/train",
+     "frames": 9046,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 55237,
+      "selected_query_rows": 55237
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "arkitscenes",
+     "split": "train",
+     "partition": "data/arkitscenes/train",
+     "frames": 48046,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 174672, "selected_query_rows": 174672},
+     "keep_probability": 1.0,
+     "category_pool": "arkitscenes/train"
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "arkitscenes",
+     "split": "train",
+     "partition": "data/arkitscenes/train",
+     "frames": 48046,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 308338,
+      "selected_query_rows": 308338
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "arkitscenes",
+     "split": "val",
+     "partition": "data/arkitscenes/val",
+     "frames": 5268,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 19017, "selected_query_rows": 19017},
+     "keep_probability": 1.0,
+     "category_pool": "arkitscenes/val"
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "arkitscenes",
+     "split": "val",
+     "partition": "data/arkitscenes/val",
+     "frames": 5268,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 35032,
+      "selected_query_rows": 35032
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "ca1m",
+     "split": "train",
+     "partition": "data/ca1m/train",
+     "frames": 416363,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 5006056,
+      "selected_query_rows": 5006056
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 6,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "coda",
+     "split": "train",
+     "partition": "data/coda/train",
+     "frames": 38874,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 202908, "selected_query_rows": 202908},
+     "keep_probability": 1.0,
+     "category_pool": "coda/train"
+    }
+   ]
+  },
+  {
+   "repeat": 6,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "coda",
+     "split": "train",
+     "partition": "data/coda/train",
+     "frames": 38874,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 619276,
+      "selected_query_rows": 619276
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_3rscan",
+     "split": "train",
+     "partition": "data/embodiedscan_3rscan/train",
+     "frames": 228850,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 1219673, "selected_query_rows": 1219673},
+     "keep_probability": 1.0,
+     "category_pool": "embodiedscan_3rscan/train"
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_3rscan",
+     "split": "train",
+     "partition": "data/embodiedscan_3rscan/train",
+     "frames": 228850,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 1558416,
+      "selected_query_rows": 1558416
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 1,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_arkitscenes",
+     "split": "train",
+     "partition": "data/embodiedscan_arkitscenes/train",
+     "frames": 537666,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 1472062, "selected_query_rows": 1472062},
+     "keep_probability": 1.0,
+     "category_pool": "embodiedscan_arkitscenes/train"
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_arkitscenes",
+     "split": "train",
+     "partition": "data/embodiedscan_arkitscenes/train",
+     "frames": 537666,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 1959548,
+      "selected_query_rows": 1959548
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_matterport3d",
+     "split": "train",
+     "partition": "data/embodiedscan_matterport3d/train",
+     "frames": 104275,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 531622, "selected_query_rows": 531622},
+     "keep_probability": 1.0,
+     "category_pool": "embodiedscan_matterport3d/train"
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "embodiedscan_matterport3d",
+     "split": "train",
+     "partition": "data/embodiedscan_matterport3d/train",
+     "frames": 104275,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 873449,
+      "selected_query_rows": 873449
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 1,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "foundationpose_synthetic",
+     "split": "train",
+     "partition": "data/foundationpose_synthetic/train",
+     "frames": 423916,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 3281254, "selected_query_rows": 3281254},
+     "keep_probability": 1.0,
+     "category_pool": "foundationpose_synthetic/train"
+    }
+   ]
+  },
+  {
+   "repeat": 1,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "foundationpose_synthetic",
+     "split": "train",
+     "partition": "data/foundationpose_synthetic/train",
+     "frames": 423916,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 7199404,
+      "selected_query_rows": 7199404
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 20,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "hypersim",
+     "split": "train",
+     "partition": "data/hypersim/train",
+     "frames": 59342,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 306495, "selected_query_rows": 306495},
+     "keep_probability": 1.0,
+     "category_pool": "hypersim/train"
+    }
+   ]
+  },
+  {
+   "repeat": 20,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "hypersim",
+     "split": "train",
+     "partition": "data/hypersim/train",
+     "frames": 59342,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 1908579,
+      "selected_query_rows": 1908579
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 20,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "hypersim",
+     "split": "val",
+     "partition": "data/hypersim/val",
+     "frames": 7386,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 39754, "selected_query_rows": 39754},
+     "keep_probability": 1.0,
+     "category_pool": "hypersim/val"
+    }
+   ]
+  },
+  {
+   "repeat": 20,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "hypersim",
+     "split": "val",
+     "partition": "data/hypersim/val",
+     "frames": 7386,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 138670,
+      "selected_query_rows": 138670
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "kitti",
+     "split": "train",
+     "partition": "data/kitti/train",
+     "frames": 3321,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 7997, "selected_query_rows": 7997},
+     "keep_probability": 1.0,
+     "category_pool": "kitti/train"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "kitti",
+     "split": "train",
+     "partition": "data/kitti/train",
+     "frames": 3321,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 22933,
+      "selected_query_rows": 22933
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "kitti",
+     "split": "val",
+     "partition": "data/kitti/val",
+     "frames": 391,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 718, "selected_query_rows": 718},
+     "keep_probability": 1.0,
+     "category_pool": "kitti/val"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "kitti",
+     "split": "val",
+     "partition": "data/kitti/val",
+     "frames": 391,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 1672,
+      "selected_query_rows": 1672
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "nuscenes",
+     "split": "train",
+     "partition": "data/nuscenes/train",
+     "frames": 26215,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 70749, "selected_query_rows": 70749},
+     "keep_probability": 1.0,
+     "category_pool": "nuscenes/train"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "nuscenes",
+     "split": "train",
+     "partition": "data/nuscenes/train",
+     "frames": 26215,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 268002,
+      "selected_query_rows": 268002
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "nuscenes",
+     "split": "val",
+     "partition": "data/nuscenes/val",
+     "frames": 1915,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 4542, "selected_query_rows": 4542},
+     "keep_probability": 1.0,
+     "category_pool": "nuscenes/val"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "nuscenes",
+     "split": "val",
+     "partition": "data/nuscenes/val",
+     "frames": 1915,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 14282,
+      "selected_query_rows": 14282
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 1,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "object365",
+     "split": "train",
+     "partition": "data/object365/train",
+     "frames": 1742289,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 10669230, "selected_query_rows": 10669230},
+     "keep_probability": 0.25,
+     "category_pool": "object365/train"
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "objectron",
+     "split": "train",
+     "partition": "data/objectron/train",
+     "frames": 33372,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 33246, "selected_query_rows": 33246},
+     "keep_probability": 1.0,
+     "category_pool": "objectron/train"
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "objectron",
+     "split": "train",
+     "partition": "data/objectron/train",
+     "frames": 33372,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 38688,
+      "selected_query_rows": 38688
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "objectron",
+     "split": "val",
+     "partition": "data/objectron/val",
+     "frames": 3787,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 3775, "selected_query_rows": 3775},
+     "keep_probability": 1.0,
+     "category_pool": "objectron/val"
+    }
+   ]
+  },
+  {
+   "repeat": 24,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "objectron",
+     "split": "val",
+     "partition": "data/objectron/val",
+     "frames": 3787,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 4414,
+      "selected_query_rows": 4414
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 1,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "openimages_v6",
+     "split": "train",
+     "partition": "data/openimages_v6/train",
+     "frames": 1743042,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 4423493, "selected_query_rows": 4423493},
+     "keep_probability": 0.25,
+     "category_pool": "openimages_v6/train"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "sunrgbd",
+     "split": "train",
+     "partition": "data/sunrgbd/train",
+     "frames": 4929,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 19027, "selected_query_rows": 19027},
+     "keep_probability": 1.0,
+     "category_pool": "sunrgbd/train"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "sunrgbd",
+     "split": "train",
+     "partition": "data/sunrgbd/train",
+     "frames": 4929,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 37803,
+      "selected_query_rows": 37803
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "category",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "sunrgbd",
+     "split": "val",
+     "partition": "data/sunrgbd/val",
+     "frames": 356,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 1382, "selected_query_rows": 1382},
+     "keep_probability": 1.0,
+     "category_pool": "sunrgbd/val"
+    }
+   ]
+  },
+  {
+   "repeat": 30,
+   "task": "visual_prompt",
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "sunrgbd",
+     "split": "val",
+     "partition": "data/sunrgbd/val",
+     "frames": 356,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 2885,
+      "selected_query_rows": 2885
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 6,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "waymo",
+     "split": "train",
+     "partition": "data/waymo/train",
+     "frames": 30994,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 71539, "selected_query_rows": 71539},
+     "keep_probability": 1.0,
+     "category_pool": "waymo/train"
+    }
+   ]
+  },
+  {
+   "repeat": 6,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "waymo",
+     "split": "train",
+     "partition": "data/waymo/train",
+     "frames": 30994,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 470315,
+      "selected_query_rows": 470315
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 3,
+   "task": "category",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0.1, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "wilddet3d",
+     "split": "train_essential",
+     "partition": "data/wilddet3d/train_essential",
+     "frames": 102979,
+     "view": {"query_file": "grounding.jsonl", "selector": "grounding.valid.npy", "query_rows": 597858, "selected_query_rows": 597858},
+     "keep_probability": 1.0,
+     "category_pool": "wilddet3d/train_essential"
+    }
+   ]
+  },
+  {
+   "repeat": 3,
+   "task": "visual_prompt",
+   "category_other_class_policy": "background",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 100}, "point_probability": 0.5},
+   "datasets": [
+    {
+     "source": "wilddet3d",
+     "split": "train_essential",
+     "partition": "data/wilddet3d/train_essential",
+     "frames": 102979,
+     "view": {
+      "query_file": "visual_grounding.jsonl",
+      "selector": "visual_grounding.valid.npy",
+      "query_rows": 1615347,
+      "selected_query_rows": 1615347
+     },
+     "keep_probability": 1.0
+    }
+   ]
+  },
+  {
+   "repeat": 2,
+   "status": "executable_training_recipe",
+   "task": "referring",
+   "allowed_splits": ["train", "val"],
+   "category_other_class_policy": "ignore",
+   "sampling": {"negative_to_positive_ratio": 0, "prompts_per_image": {"min": 1, "max": 8}, "point_probability": 0.5},
+   "referring": {"enabled": true},
+   "data_view": "instruction",
+   "note": "Native instruction view. task=referring is the external trainer text-adapter name; unified_grounding uses task=instruction. Only prompt.text is model input.",
+   "negative_import": {
+    "receipt": "INSTRUCTION_NEGATIVES_IMPORT.json",
+    "added_rows": 48434,
+    "selection": "explicit negative with all three target lists empty"
+   },
+   "datasets": [
+    {
+     "source": "3eed",
+     "split": "train",
+     "partition": "data/3eed/train",
+     "frames": 9046,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 45684, "selected_query_rows": 45684},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "arkitscenes",
+     "split": "train",
+     "partition": "data/arkitscenes/train",
+     "frames": 48046,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 28221, "selected_query_rows": 28221},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "arkitscenes",
+     "split": "val",
+     "partition": "data/arkitscenes/val",
+     "frames": 5268,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 3039, "selected_query_rows": 3039},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "ca1m",
+     "split": "train",
+     "partition": "data/ca1m/train",
+     "frames": 416363,
+     "view": {
+      "query_file": "instructions.jsonl",
+      "selector": "instructions.valid.npy",
+      "query_rows": 166116,
+      "selected_query_rows": 166116
+     },
+     "keep_probability": 1.0
+    },
+    {
+     "source": "coda",
+     "split": "train",
+     "partition": "data/coda/train",
+     "frames": 38874,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 68493, "selected_query_rows": 68493},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "embodiedscan_3rscan",
+     "split": "train",
+     "partition": "data/embodiedscan_3rscan/train",
+     "frames": 228850,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 51887, "selected_query_rows": 51887},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "embodiedscan_arkitscenes",
+     "split": "train",
+     "partition": "data/embodiedscan_arkitscenes/train",
+     "frames": 537666,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 75249, "selected_query_rows": 75249},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "embodiedscan_matterport3d",
+     "split": "train",
+     "partition": "data/embodiedscan_matterport3d/train",
+     "frames": 104275,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 51060, "selected_query_rows": 51060},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "foundationpose_synthetic",
+     "split": "train",
+     "partition": "data/foundationpose_synthetic/train",
+     "frames": 423916,
+     "view": {
+      "query_file": "instructions.jsonl",
+      "selector": "instructions.valid.npy",
+      "query_rows": 316071,
+      "selected_query_rows": 316071
+     },
+     "keep_probability": 1.0
+    },
+    {
+     "source": "hypersim",
+     "split": "train",
+     "partition": "data/hypersim/train",
+     "frames": 59342,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 51560, "selected_query_rows": 51560},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "hypersim",
+     "split": "val",
+     "partition": "data/hypersim/val",
+     "frames": 7386,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 7021, "selected_query_rows": 7021},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "kitti",
+     "split": "train",
+     "partition": "data/kitti/train",
+     "frames": 3321,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 38588, "selected_query_rows": 38588},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "kitti",
+     "split": "val",
+     "partition": "data/kitti/val",
+     "frames": 391,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 4781, "selected_query_rows": 4781},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "nuscenes",
+     "split": "train",
+     "partition": "data/nuscenes/train",
+     "frames": 26215,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 38669, "selected_query_rows": 38669},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "nuscenes",
+     "split": "val",
+     "partition": "data/nuscenes/val",
+     "frames": 1915,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 2940, "selected_query_rows": 2940},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "objectron",
+     "split": "train",
+     "partition": "data/objectron/train",
+     "frames": 33372,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 47169, "selected_query_rows": 47169},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "objectron",
+     "split": "val",
+     "partition": "data/objectron/val",
+     "frames": 3787,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 5365, "selected_query_rows": 5365},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "sunrgbd",
+     "split": "train",
+     "partition": "data/sunrgbd/train",
+     "frames": 4929,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 41084, "selected_query_rows": 41084},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "sunrgbd",
+     "split": "val",
+     "partition": "data/sunrgbd/val",
+     "frames": 356,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 2750, "selected_query_rows": 2750},
+     "keep_probability": 1.0
+    },
+    {
+     "source": "waymo",
+     "split": "train",
+     "partition": "data/waymo/train",
+     "frames": 30994,
+     "view": {"query_file": "instructions.jsonl", "selector": "instructions.valid.npy", "query_rows": 14160, "selected_query_rows": 14160},
+     "keep_probability": 1.0
+    }
+   ]
+  }
+ ]
+}

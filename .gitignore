@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+hf-cache/
+runs/
+RUN/
+runtime/
+checkpoints/
+*.safetensors
+*.pt
+*.pth
+*.ckpt
+*.log
+*.lock
+.env

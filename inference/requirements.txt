@@ -1,0 +1,18 @@
+# WorldGround3D-2B inference dependencies.
+# Install a CUDA build of PyTorch first (https://pytorch.org/get-started/locally/).
+torch>=2.7.0
+torchvision>=0.20.0
+transformers==5.15.0
+huggingface_hub>=0.25
+safetensors>=0.4
+numpy>=1.24,<2
+scipy>=1.10
+einops>=0.7
+Pillow
+
+# ---------- optional accelerators ----------
+# liger-kernel==0.8.2          # fused RMSNorm/SwiGLU used during training (falls back to Transformers if absent)
+# flash-linear-attention        # Gated DeltaNet kernels for the Qwen3.5 linear-attention layers
+# causal-conv1d                 # short-convolution kernels for the same layers
+# flash-attn                    # varlen cross-attention in the 3D decoder (falls back to SDPA if absent)
+#   pip install flash-attn --no-build-isolation

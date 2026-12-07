@@ -1,0 +1,64 @@
+# WorldGround3D training and evaluation dependencies.
+#
+# Quick install (CUDA wheels of torch should be installed first, per pytorch.org):
+#   pip install -r requirements.txt
+#
+# Optional accelerators (flash-attn / apex / etc.) are listed but commented
+# below — they typically require nvcc and a matching CUDA toolchain.
+
+# ---------- core ----------
+-r inference/requirements.txt
+tqdm
+
+# ---------- vision / data ----------
+timm>=0.9
+opencv-python-headless>=4.8,<4.12
+imageio
+decord                          # video frame reader
+msgpack>=1.0                    # Omni3D depth metadata in tar shards
+ijson>=3.2                      # streaming official Omni3D JSON readers
+h5py>=3.8                       # official Hypersim depth HDF5
+requests>=2.28                  # resumable official dataset downloads
+
+# ---------- utilities ----------
+dill                            # extended pickling
+
+# ---------- logging (optional, recommended) ----------
+tensorboard
+# wandb                         # uncomment to enable Weights & Biases logging
+
+# ---------- monitoring (optional) ----------
+# psutil
+# GPUtil
+# pynvml
+# py-libnuma                    # NUMA-aware CPU pinning (Linux only)
+
+# ---------- accelerator kernels ----------
+# liger-kernel==0.8.2          # optional fused RMSNorm and SwiGLU
+
+#   flash-linear-attention[cuda] # Qwen3.5 Gated DeltaNet kernels
+#   causal-conv1d                # Qwen3.5 short-convolution kernels
+#   flash-attn                   # Qwen3.5 full-attention / fused dense kernels
+#       pip install flash-attn --no-build-isolation
+#
+#   apex                        # NVIDIA Apex fused norms/optims
+#       git clone https://github.com/NVIDIA/apex && cd apex && \
+#       pip install -v --disable-pip-version-check --no-cache-dir \
+#                   --no-build-isolation --config-settings "--build-option=--cpp_ext" \
+#                   --config-settings "--build-option=--cuda_ext" ./
+#
+#   grouped_gemm                # MoE expert-grouped matmul (used by QwenDropless MoE)
+#       pip install grouped_gemm
+#
+#   deeplink_ext                # DeepLink fused attention/norm/rotary
+#       see https://github.com/DeepLink-org/deeplink_ext
+
+# ---------- evaluation ----------
+pyarrow>=20
+vis4d==1.0.0
+pycocotools==2.0.10
+pyquaternion==0.9.9
+terminaltables==3.1.10
+# WildDet3D CPU overlap backend, built against this environment's torch:
+#   CUDA_VISIBLE_DEVICES='' pip install --no-deps --no-build-isolation \
+#     git+https://github.com/SysCV/vis4d_cuda_ops.git@d2478d80045b62f85be19235981a63ea9bc8db66
