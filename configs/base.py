@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 
+from vlmdet3d_vl.data.frozen_records import resolve_indexed_path
 from vlmdet3d_vl.data.multiformat_recipe import read_recipe, recipe_size
 from vlmdet3d_vl.data.rgb_intrinsics_resize import (
     WORLDGROUND3D_PIXEL_BUDGET,
@@ -44,11 +45,11 @@ def _resolve(spec: str, presets: Path) -> Path:
     """Preset name under ``presets``, repo-relative path, or any path."""
     preset = presets / (spec if spec.endswith(".json") else f"{spec}.json")
     if preset.is_file():
-        return preset.resolve()
+        return resolve_indexed_path(preset)
     path = Path(spec).expanduser()
     if not path.is_absolute() and (_REPO_ROOT / path).exists():
-        return (_REPO_ROOT / path).resolve()
-    return path.resolve()
+        return resolve_indexed_path(_REPO_ROOT / path)
+    return resolve_indexed_path(path)
 
 
 # =============================================================================

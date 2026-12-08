@@ -9,17 +9,18 @@ import os
 from pathlib import Path
 import sys
 
+from vlmdet3d_vl.data.frozen_records import resolve_indexed_path
 from vlmdet3d_vl.data.multiformat_recipe import read_recipe, recipe_size
 
 
 def _resolve_recipe(spec: str, repo_root: Path) -> Path:
     shortcut = repo_root / "recipes" / f"{spec}.json"
     if shortcut.is_file():
-        return shortcut.resolve()
+        return resolve_indexed_path(shortcut)
     path = Path(spec).expanduser()
     if not path.is_absolute() and (repo_root / path).exists():
-        return (repo_root / path).resolve()
-    return path.resolve()
+        return resolve_indexed_path(repo_root / path)
+    return resolve_indexed_path(path)
 
 
 def main() -> None:

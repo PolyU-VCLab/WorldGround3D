@@ -14,14 +14,11 @@ TASK_SCHEMA = 'worldground3d_task_recipe'
 
 
 def read_recipe(path):
-    path = Path(path).expanduser().resolve()
-    from .frozen_records import header
+    from .frozen_records import header, read_index, resolve_indexed_path
+    path = resolve_indexed_path(path)
     frozen = header(path)
     if frozen is not None:
-        receipt = json.loads(Path(str(path) + '.index.json').read_text())
-        stat = path.stat()
-        if stat.st_size != receipt['size'] or stat.st_mtime_ns != receipt['mtime_ns']:
-            raise ValueError('Frozen records changed after indexing')
+        receipt, _ = read_index(path, frozen)
         return dict(frozen, _path=str(path), _sha256=receipt['annotation_sha256'], _frozen=True)
     meta = json.loads(path.read_text())
     _expand_category_pools(meta, path.parent)

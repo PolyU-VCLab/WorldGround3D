@@ -5,8 +5,8 @@
 #   bash scripts/stage2.sh [RECIPE_OR_META] [RUN_DIR] [SIDECAR_DIR] [-- extra train.py args]
 #
 # Examples:
-#   bash scripts/stage2.sh /path/to/stage2.meta.json runs/stage2 /path/to/sidecar
-#   WORLDGROUND3D_TRAINING_META=/path/to/meta.json WORLDGROUND3D_SIDECAR=/path/to/sidecar \
+#   bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
+#   WORLDGROUND3D_TRAINING_META=/path/to/data/data_3d/posttrain/annotations.json WORLDGROUND3D_SIDECAR=/path/to/sidecar \
 #     RUN_DIR=runs/stage2 bash scripts/stage2.sh
 set -euo pipefail
 

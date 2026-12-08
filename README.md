@@ -148,9 +148,12 @@ Training uses [WorldGround3D-Data](https://huggingface.co/datasets/VCLab-PolyU/W
 # Single-node, 8 GPUs, 10% ablation recipe
 bash scripts/stage1.sh ablation runs/ablation
 
-# Stage 2 from a stage-1 sidecar
-bash scripts/stage2.sh /path/to/stage2.meta.json runs/stage2 /path/to/sidecar
+# Stage 2 from a stage-1 sidecar and the downloaded annotations
+export GROUNDING_TRAINING_DATA_ROOT=/path/to/data/data_3d
+bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
 ```
+
+The dataset includes `posttrain/annotations.json` and its two index files, ready for Stage 2 training on 512,000 samples. The optional `posttrain/prepare.py` script reproduces them from the source lists.
 
 The [training guide](docs/TRAINING.md) covers the model configuration, data recipes, data package, multi-node and cluster launches, and checkpoint export.
 

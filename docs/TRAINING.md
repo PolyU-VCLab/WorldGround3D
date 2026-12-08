@@ -82,7 +82,7 @@ For the existing training container, only its validated overlay is needed:
 python -m pip install --no-deps --target runtime/python liger-kernel==0.8.2
 ```
 
-The training data is released as [`VCLab-PolyU/WorldGround3D-Data`](https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data) (2.63 TB). Download it and point the trainer at the checkout:
+The training data is released as [`VCLab-PolyU/WorldGround3D-Data`](https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data) (2.67 TB). Download it and point the trainer at the checkout:
 
 ```bash
 hf download VCLab-PolyU/WorldGround3D-Data --repo-type dataset --local-dir /path/to/data/data_3d
@@ -121,10 +121,13 @@ The released model trained stage 1 for one recipe epoch at global batch 1,024 (c
 Stage 2 fine-tunes a stage-1 sidecar. `configs/stage2.py` inherits the model preset directly from `<SIDECAR>/worldground3d_config.json`, defaults to the released stage-2 setting (`LR=2e-6`, `MIN_LR_RATIO=0.1`, `WARMUP_STEPS=100`), and accepts either a recipe or a frozen-record file (the dataset detects the format):
 
 ```bash
-bash scripts/stage2.sh /path/to/stage2.meta.json runs/stage2 /path/to/sidecar
+export GROUNDING_TRAINING_DATA_ROOT=/path/to/data/data_3d
+bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
 ```
 
-The released stage-2 schedule ships with the data under `posttrain/` and is summarized in [`recipes/stage2.jsonl`](../recipes/stage2.jsonl): **512,000 samples** over 15 3D sources (2D-only sources are excluded), run for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). Materialize the single combined schedule (`annotations.json`) with `python /path/to/data/data_3d/posttrain/prepare.py --output-dir <dir>`; `posttrain/setting.env` holds the exact launch environment.
+The data download includes `posttrain/annotations.json` and its two index files. Pass the JSON directly to `scripts/stage2.sh` and keep the index files beside it. The schedule draws **512,000 samples** from 15 3D sources, excludes 2D-only sources, and runs for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). The launch settings are in `posttrain/setting.env`. See the [per-source breakdown](../recipes/stage2.jsonl).
+
+To reproduce these three files from the source lists, optionally run `python /path/to/data/data_3d/posttrain/prepare.py --output-dir <new-directory>`.
 
 | Source | Total | Share (%) | Category | Visual prompt | Referring & reasoning |
 |:--|--:|--:|--:|--:|--:|
@@ -160,6 +163,6 @@ export RUN_DIR=/path/to/new/training-run
 bash scripts/submit_stage.sh            # STAGE=1 by default
 ```
 
-For stage 2 on the cluster, pass `STAGE=2`, `WORLDGROUND3D_SIDECAR=/path/to/sidecar`, and `WORLDGROUND3D_TRAINING_META=/path/to/stage2.meta.json`. Fresh submissions require an empty `RUN_DIR`; to resume an interrupted run, set `REQUIRE_FRESH_RUN=0`.
+For stage 2 on the cluster, pass `STAGE=2`, `WORLDGROUND3D_SIDECAR=/path/to/sidecar`, and `WORLDGROUND3D_TRAINING_META=/path/to/data/data_3d/posttrain/annotations.json`. Fresh submissions require an empty `RUN_DIR`; to resume an interrupted run, set `REQUIRE_FRESH_RUN=0`.
 
 After training, export a distributed checkpoint for inference with `python tools/evaluate_worldground3d.py --export-only`. The export includes the Qwen files in `backbone/`, the trainable weights, the configuration, and the public v1 manifest; the loader requires a `worldground3d-sidecar-v1` manifest.

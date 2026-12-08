@@ -3,6 +3,26 @@ import hashlib,json,os
 from pathlib import Path
 import numpy as np
 
+def resolve_indexed_path(path):
+    path = Path(path).expanduser()
+    # A Hub snapshot keeps the index beside the annotation symlink.
+    if path.is_symlink() and Path(f'{path}.index.json').is_file():
+        return path.parent.resolve() / path.name
+    return path.resolve()
+
+
+def read_index(path, metadata):
+    receipt = json.loads(Path(f'{path}.index.json').read_text())
+    if path.stat().st_size != receipt['size']:
+        raise ValueError('Annotations changed after indexing')
+    index = np.load(f'{path}.index.npy', mmap_mode='r', allow_pickle=False)
+    if index.shape != (receipt['records'], 3) or len(index) == 0:
+        raise ValueError('Index shape/count mismatch')
+    if index[-1, 2] != receipt['epoch_samples'] or receipt['epoch_samples'] != metadata['epoch_samples']:
+        raise ValueError('Index epoch count mismatch')
+    return receipt, index
+
+
 def header(path):
  with open(path,'rb') as f:line=f.readline()
  prefix=b'{"metadata":';suffix=b',"records":[\n'
@@ -39,11 +59,9 @@ def build_index(path):
 
 class AnnotationStore:
  def __init__(self,path):
-  self.path=Path(path).resolve();self.metadata=header(self.path)
-  self.receipt=json.loads(Path(str(self.path)+'.index.json').read_text());s=self.path.stat()
-  if s.st_size!=self.receipt['size'] or s.st_mtime_ns!=self.receipt['mtime_ns']:raise ValueError('Annotations changed after indexing')
-  self.index=np.load(str(self.path)+'.index.npy',mmap_mode='r',allow_pickle=False)
-  if tuple(self.index.shape)!=(self.receipt['records'],3) or self.index[-1,2]!=self.metadata['epoch_samples']:raise ValueError('Index shape/count mismatch')
+  self.path = resolve_indexed_path(path)
+  self.metadata = header(self.path)
+  self.receipt, self.index = read_index(self.path, self.metadata)
   self._file=None;self._pid=None
  def __len__(self):return self.metadata['epoch_samples']
  def __getitem__(self,row):
