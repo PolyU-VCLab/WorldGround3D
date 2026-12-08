@@ -3,13 +3,15 @@
 <p align="center"><b>Towards general 3D grounding: any prompt, any camera, any scene, in metric 3D.</b></p>
 
 <p align="center">
+  <a href="https://arxiv.org/abs/2612.11709"><img src="https://img.shields.io/badge/arXiv-2612.11709-b31b1b.svg" alt="arXiv"></a>
+  <a href="https://paperswithcode.co/api/v1/papers/2612.11709/leaderboard-badge-link?eval=52470"><img src="https://paperswithcode.co/api/v1/papers/2612.11709/leaderboard-badge.svg?eval=52470&live=1" alt="Papers with Code: SOTA on Omni3D"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/Code%20License-Apache_2.0-green.svg" alt="Code License"></a>
   <a href="https://huggingface.co/VCLab-PolyU/WorldGround3D-2B"><img src="https://img.shields.io/badge/Model%20License-Apache_2.0-green.svg" alt="Model License"></a>
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue.svg" alt="Python 3.11+">
 </p>
 
 <p align="center">
-  [<b>📄 Paper</b> (coming soon)]
+  [<a href="https://arxiv.org/abs/2612.11709"><b>📄 Paper</b></a>]
   [<a href="https://polyu-vclab.github.io/WorldGround3D-page/"><b>🌐 Project Page</b></a>]
   [<a href="https://huggingface.co/VCLab-PolyU/WorldGround3D-2B"><b>🤗 Model</b></a>]
   [<a href="https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data"><b>🤗 Training Data</b></a>]
@@ -208,7 +210,7 @@ WorldGround3D/
   title   = {{WorldGround3D}: Any-Prompt Monocular 3D Grounding in the Wild},
   author  = {Wang, Shihao and Qi, Zhiyuan and Wei, Xinyu and Guo, Yanjun and
              Wang, Pengfei and Liu, Xuyang and Yu, Zhiding and Zhang, Lei},
-  journal = {arXiv preprint},
+  journal = {arXiv preprint arXiv:2612.11709},
   year    = {2026}
 }
 ```
