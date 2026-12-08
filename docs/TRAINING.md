@@ -124,7 +124,29 @@ Stage 2 fine-tunes a stage-1 sidecar. `configs/stage2.py` inherits the model pre
 bash scripts/stage2.sh /path/to/stage2.meta.json runs/stage2 /path/to/sidecar
 ```
 
-The released stage-2 schedule, a rebalanced refinement that replays stage-1 samples alongside focused source and task pairs, ships with the data under `posttrain/`: 512,000 samples, half replayed stage-1 rows and half focused category and visual-prompt pairs, run for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). Materialize it with `python /path/to/data/data_3d/posttrain/prepare.py --output-dir <dir>`; `posttrain/setting.env` holds the exact launch environment.
+The released stage-2 schedule ships with the data under `posttrain/` and is summarized in [`recipes/stage2.jsonl`](../recipes/stage2.jsonl): **512,000 samples** over 15 3D sources (2D-only sources are excluded), run for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). Materialize it with `python /path/to/data/data_3d/posttrain/prepare.py --output-dir <dir>`; `posttrain/setting.env` holds the exact launch environment.
+
+- **Stage-1 replay (`posttrain/replay.jsonl.gz`, 256,000 samples / 50%)**: rebalanced replay across all 15 3D sources (136,979 category, 99,700 visual prompt, 19,321 referring & reasoning).
+- **Focused pairs (`posttrain/target_pairs.csv`, 256,000 samples / 50%)**: paired clean category and visual-prompt samples (128,000 each) drawn from the 6 Omni3D `train` splits (Hypersim, ARKitScenes, Objectron, nuScenes, SUN RGB-D, KITTI).
+
+| Source | Total | Share (%) | Replay (Cat / Vis / Ref) | Focused Pairs (Cat / Vis) |
+|:--|--:|--:|--:|--:|
+| Hypersim | 173,060 | 33.8 | 43,376 / 34,762 / 1,070 | 46,926 / 46,926 |
+| ARKitScenes | 78,835 | 15.4 | 21,887 / 15,600 / 570 | 20,389 / 20,389 |
+| Objectron | 77,526 | 15.1 | 15,195 / 12,308 / 959 | 24,532 / 24,532 |
+| nuScenes | 73,913 | 14.4 | 15,086 / 15,216 / 759 | 21,426 / 21,426 |
+| SUN RGB-D | 41,325 | 8.1 | 13,623 / 6,582 / 800 | 10,160 / 10,160 |
+| KITTI | 19,111 | 3.7 | 4,940 / 4,247 / 790 | 4,567 / 4,567 |
+| WildDet3D `train_essential` | 12,301 | 2.4 | 7,833 / 4,468 / 0 | — |
+| EmbodiedScan / 3RScan | 7,309 | 1.4 | 5,435 / 927 / 947 | — |
+| EmbodiedScan / ARKitScenes | 6,830 | 1.3 | 3,280 / 2,178 / 1,372 | — |
+| FoundationPose Synthetic | 6,246 | 1.2 | 3,096 / 364 / 2,786 | — |
+| CA-1M | 4,718 | 0.9 | 0 / 1,688 / 3,030 | — |
+| CODa | 4,434 | 0.9 | 2,713 / 472 / 1,249 | — |
+| EmbodiedScan / Matterport3D | 3,723 | 0.7 | 2,368 / 424 / 931 | — |
+| Waymo | 1,592 | 0.3 | 956 / 378 / 258 | — |
+| 3EED | 1,077 | 0.2 | 134 / 109 / 834 | — |
+| **Total** | **512,000** | **100.0** | **136,979 / 99,700 / 19,321** | **128,000 / 128,000** |
 
 ## Cluster submission
 
