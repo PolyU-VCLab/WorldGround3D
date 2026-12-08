@@ -94,7 +94,16 @@ if [[ -z "${WORLDGROUND3D_TRAINING_META:-}" ]]; then
     export WORLDGROUND3D_TRAINING_META="${recipe_spec}"
   fi
 fi
-"${python_bin}" -c 'import os; from vlmdet3d_vl.data.multiformat_recipe import read_recipe, package_root; package_root(read_recipe(os.environ["WORLDGROUND3D_TRAINING_META"]))'
+"${python_bin}" - <<'PY'
+import os
+from vlmdet3d_vl.data.frozen_records import AnnotationStore
+from vlmdet3d_vl.data.multiformat_recipe import package_root, read_recipe
+
+recipe = read_recipe(os.environ["WORLDGROUND3D_TRAINING_META"])
+root = package_root(recipe)
+if recipe.get("sampling_mode") == "frozen":
+    AnnotationStore.from_recipe(recipe, root)
+PY
 if [[ ! -r "${train_config}" ]]; then
   echo "training config is not readable: ${train_config}" >&2
   exit 2

@@ -1,9 +1,9 @@
 # Copyright (c) WorldGround3D contributors. Licensed under Apache-2.0.
 """WorldGround3D stage 2: fine-tune a stage-1 sidecar.
 
-Requires ``WORLDGROUND3D_SIDECAR`` pointing to an exported sidecar directory
-and ``WORLDGROUND3D_TRAINING_META`` (or ``RECIPE``) pointing to either a
-frozen-record file or a multiformat recipe.
+Requires ``WORLDGROUND3D_SIDECAR`` pointing to an exported sidecar directory.
+The default recipe is ``stage2``. Use ``WORLDGROUND3D_TRAINING_META`` or
+``RECIPE`` to select another recipe or pass the frozen annotations directly.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ if not _SIDECAR_CFG_PATH.is_file():
 
 _BASE = runpy.run_path(
     str(Path(__file__).with_name("base.py")),
-    init_globals={"STAGE_DEFAULTS": {"LR": 2e-6, "MIN_LR_RATIO": 0.1, "WARMUP_STEPS": 100,
+    init_globals={"STAGE_DEFAULTS": {"RECIPE": "stage2", "LR": 2e-6, "MIN_LR_RATIO": 0.1, "WARMUP_STEPS": 100,
                                   "MODEL_CONFIG": str(_SIDECAR_CFG_PATH)}},
 )
 globals().update({k: v for k, v in _BASE.items() if not k.startswith("__")})

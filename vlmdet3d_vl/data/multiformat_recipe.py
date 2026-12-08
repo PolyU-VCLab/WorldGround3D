@@ -21,6 +21,8 @@ def read_recipe(path):
         receipt, _ = read_index(path, frozen)
         return dict(frozen, _path=str(path), _sha256=receipt['annotation_sha256'], _frozen=True)
     meta = json.loads(path.read_text())
+    if meta.get('schema') == RECIPE_SCHEMA and meta.get('sampling_mode') == 'frozen':
+        return _read_frozen_recipe(meta, path)
     _expand_category_pools(meta, path.parent)
     identity = hashlib.sha256(json.dumps(meta, sort_keys=True).encode()).hexdigest()
     if meta.get('schema') == RECIPE_SCHEMA:
@@ -34,6 +36,29 @@ def read_recipe(path):
     for child, _ in meta.get('_children', ()):
         child['_path'] = str(path)
     return meta
+
+
+def _read_frozen_recipe(meta, path):
+    annotations = Path(meta['annotations'])
+    if annotations.is_absolute() or '..' in annotations.parts or not annotations.name:
+        raise ValueError('annotations must name a file relative to the data root')
+    counts = {}
+    for task in meta['tasks']:
+        for dataset in task['datasets']:
+            key = '|'.join((dataset['source'], dataset['split'], task['task']))
+            samples = dataset['samples']
+            if key in counts or type(samples) is not int or samples < 1:
+                raise ValueError(f'Invalid frozen recipe sample count for {key}')
+            counts[key] = samples
+    rows = sum(counts.values())
+    budget = meta['budget']
+    if not rows or rows != budget['rows'] or rows != budget['padded_rows']:
+        raise ValueError('Frozen recipe task counts do not match its row budget')
+    batch = budget['global_batch']
+    if type(batch) is not int or batch < 1 or math.ceil(rows / batch) != budget['steps']:
+        raise ValueError('Frozen recipe batch size and step budget disagree')
+    return dict(meta, epoch_samples=rows, _counts=counts, _frozen=True,
+                _path=str(path), _sha256=meta['annotation_sha256'])
 
 
 def _expand_category_pools(meta, directory):

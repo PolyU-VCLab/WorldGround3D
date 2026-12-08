@@ -478,8 +478,14 @@ class FrozenRecordDataset(MultiformatWorldGround3DDataset):
     """Pre-sampled training records read from one frozen-record file."""
 
     def __init__(self,meta_path,qwen_model_id,data_root=None,processor=None,qwen_revision=None,max_length=16384,min_pixels=WORLDGROUND3D_MIN_PIXELS,max_pixels=WORLDGROUND3D_MAX_PIXELS,augmentation_policy='wilddet3d_square',max_samples=None,query_surface_xyz=True,cache_decoded_record=False,**kwargs):
-        self.store=AnnotationStore(meta_path);self.document_meta=read_recipe(meta_path);self.root=package_root(self.document_meta,data_root)
-        self.recipe_identity=self.document_meta['_sha256'];self.seed=int(self.document_meta['seed']);self._length=len(self.store)
+        recipe = meta_path if isinstance(meta_path, dict) else read_recipe(meta_path)
+        self.root = package_root(recipe, data_root)
+        self.store = AnnotationStore.from_recipe(recipe, self.root)
+        self.recipe_identity = self.store.receipt['annotation_sha256']
+        self.document_meta = dict(self.store.metadata, _path=str(self.store.path),
+                                  _sha256=self.recipe_identity, _frozen=True)
+        self.seed = int(self.document_meta['seed'])
+        self._length = len(self.store)
         if max_samples is not None:self._length=min(self._length,int(max_samples))
         self.processor=processor or _load_official_processor(qwen_model_id,revision=qwen_revision,min_pixels=min_pixels,max_pixels=max_pixels)
         self.min_pixels,self.max_pixels=int(min_pixels),int(max_pixels);self.max_length=int(max_length);self.augmentation_policy=augmentation_policy
@@ -549,7 +555,7 @@ class FrozenRecordDataset(MultiformatWorldGround3DDataset):
             if spec is not None:record['depth_dense_m'],record['depth_dense_valid_mask']=decode_depth_dense(reader.payload(spec),spec)
 
 
-def build_multiformat_worldground3d_dataset(**kwargs):
-    if read_recipe(kwargs['meta_path']).get('_frozen'):
-        return FrozenRecordDataset(**kwargs)
-    return MultiformatWorldGround3DDataset(**kwargs)
+def build_multiformat_worldground3d_dataset(meta_path, **kwargs):
+    recipe = read_recipe(meta_path)
+    dataset = FrozenRecordDataset if recipe.get('_frozen') else MultiformatWorldGround3DDataset
+    return dataset(meta_path=recipe, **kwargs)

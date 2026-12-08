@@ -144,18 +144,18 @@ The image is encoded once and reused across queries. Every detection carries a s
 
 ## 🏋️ Training
 
-Training uses [WorldGround3D-Data](https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data) and runs in two stages on the 45.2M-row multi-task mixture in [`recipes/main.json`](recipes/main.json): stage 1 trains LoRA and the 3D decoder from the pinned Qwen3.5-2B backbone for one recipe epoch at global batch 1,024, and stage 2 fine-tunes the stage-1 checkpoint for 2,000 steps at global batch 256 on the released `posttrain/` schedule.
+Stage 1 trains LoRA and the 3D decoder from the pinned Qwen3.5-2B backbone on a 45.2M-row mixture for one epoch at global batch 1,024. Stage 2 fine-tunes the stage-1 checkpoint on 512,000 pre-selected samples for 2,000 steps at global batch 256. Both recipes use the same data download. [Stage 1 recipe](recipes/main.json) · [Stage 2 recipe](recipes/stage2.json) · [WorldGround3D-Data](https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data)
 
 ```bash
 # Single-node, 8 GPUs, 10% ablation recipe
 bash scripts/stage1.sh ablation runs/ablation
 
-# Stage 2 from a stage-1 sidecar and the downloaded annotations
+# Stage 2 from a stage-1 sidecar, one node with 8 GPUs at global batch 256
 export GROUNDING_TRAINING_DATA_ROOT=/path/to/data/data_3d
-bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
+NPROC_PER_NODE=8 MICRO_BSZ=16 GRADIENT_ACCUMULATION=2 bash scripts/stage2.sh stage2 runs/stage2 /path/to/sidecar
 ```
 
-The dataset includes `posttrain/annotations.json` and its two index files, ready for Stage 2 training on 512,000 samples. The optional `posttrain/prepare.py` script reproduces them from the source lists.
+The `stage2` recipe reads `posttrain/annotations.json` and both indexes from the downloaded dataset. You can also pass `/path/to/data/data_3d/posttrain/annotations.json` directly to the launcher. The optional `posttrain/prepare.py` script reproduces the annotations and indexes from the source lists.
 
 The [training guide](docs/TRAINING.md) covers the model configuration, data recipes, data package, multi-node and cluster launches, and checkpoint export.
 

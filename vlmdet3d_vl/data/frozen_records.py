@@ -58,9 +58,28 @@ def build_index(path):
  return receipt
 
 class AnnotationStore:
+ @classmethod
+ def from_recipe(cls, recipe, data_root):
+    """Open the published annotations and verify a named recipe against their index."""
+    if recipe.get('sampling_mode') != 'frozen':
+        return cls(recipe['_path'])
+    store = cls(Path(data_root) / recipe['annotations'])
+    if store.receipt['annotation_sha256'] != recipe['annotation_sha256']:
+        raise ValueError('Frozen recipe annotation SHA-256 differs from the published index')
+    if store.metadata['package_sha256'] != recipe['package_sha256']:
+        raise ValueError('Frozen recipe and annotations refer to different data packages')
+    if store.receipt['counts'] != recipe['_counts'] or len(store) != recipe['epoch_samples']:
+        raise ValueError('Frozen recipe task counts differ from the annotation index')
+    budget = recipe['budget']
+    if (store.metadata['global_batch_size'], store.metadata['steps']) != (budget['global_batch'], budget['steps']):
+        raise ValueError('Frozen recipe training budget differs from the annotations')
+    return store
+
  def __init__(self,path):
   self.path = resolve_indexed_path(path)
   self.metadata = header(self.path)
+  if self.metadata is None:
+      raise ValueError(f'Expected frozen annotations at {self.path}')
   self.receipt, self.index = read_index(self.path, self.metadata)
   self._file=None;self._pid=None
  def __len__(self):return self.metadata['epoch_samples']

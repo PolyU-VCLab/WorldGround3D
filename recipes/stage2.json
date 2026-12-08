@@ -1,0 +1,331 @@
+{
+ "schema": "worldground3d_recipe",
+ "name": "stage2",
+ "sampling_mode": "frozen",
+ "annotations": "posttrain/annotations.json",
+ "package_sha256": "b7730c765c3a5d0166cf9a9a017215528518a2faeb26753b08e9933d19336455",
+ "annotation_sha256": "e2603d5902ad2a1541c68f63cd79b9b006c4f46509d39c37ea6756aa256d167a",
+ "budget": {"rows": 512000, "padded_rows": 512000, "global_batch": 256, "steps": 2000},
+ "training": {"learning_rate": 2e-6, "min_lr_ratio": 0.1, "warmup_steps": 100},
+ "tasks": [
+  {
+   "task": "category",
+   "effective_epochs": 0.0122,
+   "datasets": [
+    {"source": "3eed", "split": "train", "samples": 134}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.012,
+   "datasets": [
+    {"source": "3eed", "split": "train", "samples": 109}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0183,
+   "datasets": [
+    {"source": "3eed", "split": "train", "samples": 834}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.1984,
+   "datasets": [
+    {"source": "arkitscenes", "split": "train", "samples": 40066},
+    {"source": "arkitscenes", "split": "val", "samples": 2210}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.675,
+   "datasets": [
+    {"source": "arkitscenes", "split": "train", "samples": 34429},
+    {"source": "arkitscenes", "split": "val", "samples": 1560}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "arkitscenes", "split": "train", "samples": 514},
+    {"source": "arkitscenes", "split": "val", "samples": 56}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0041,
+   "datasets": [
+    {"source": "ca1m", "split": "train", "samples": 1688}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "ca1m", "split": "train", "samples": 3030}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.0122,
+   "datasets": [
+    {"source": "coda", "split": "train", "samples": 2713}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0121,
+   "datasets": [
+    {"source": "coda", "split": "train", "samples": 472}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "coda", "split": "train", "samples": 1249}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.0041,
+   "datasets": [
+    {"source": "embodiedscan_3rscan", "split": "train", "samples": 5435}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0041,
+   "datasets": [
+    {"source": "embodiedscan_3rscan", "split": "train", "samples": 927}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0183,
+   "datasets": [
+    {"source": "embodiedscan_3rscan", "split": "train", "samples": 947}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.002,
+   "datasets": [
+    {"source": "embodiedscan_arkitscenes", "split": "train", "samples": 3280}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0041,
+   "datasets": [
+    {"source": "embodiedscan_arkitscenes", "split": "train", "samples": 2178}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "embodiedscan_arkitscenes", "split": "train", "samples": 1372}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.004,
+   "datasets": [
+    {"source": "embodiedscan_matterport3d", "split": "train", "samples": 2368}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0041,
+   "datasets": [
+    {"source": "embodiedscan_matterport3d", "split": "train", "samples": 424}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "embodiedscan_matterport3d", "split": "train", "samples": 931}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.0009,
+   "datasets": [
+    {"source": "foundationpose_synthetic", "split": "train", "samples": 3096}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0009,
+   "datasets": [
+    {"source": "foundationpose_synthetic", "split": "train", "samples": 364}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0088,
+   "datasets": [
+    {"source": "foundationpose_synthetic", "split": "train", "samples": 2786}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.2371,
+   "datasets": [
+    {"source": "hypersim", "split": "train", "samples": 85231},
+    {"source": "hypersim", "split": "val", "samples": 5071}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 1.2242,
+   "datasets": [
+    {"source": "hypersim", "split": "train", "samples": 77542},
+    {"source": "hypersim", "split": "val", "samples": 4146}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0183,
+   "datasets": [
+    {"source": "hypersim", "split": "train", "samples": 941},
+    {"source": "hypersim", "split": "val", "samples": 129}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.9919,
+   "datasets": [
+    {"source": "kitti", "split": "train", "samples": 9349},
+    {"source": "kitti", "split": "val", "samples": 158}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 2.3745,
+   "datasets": [
+    {"source": "kitti", "split": "train", "samples": 8657},
+    {"source": "kitti", "split": "val", "samples": 157}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "kitti", "split": "train", "samples": 704},
+    {"source": "kitti", "split": "val", "samples": 86}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.4409,
+   "datasets": [
+    {"source": "nuscenes", "split": "train", "samples": 35568},
+    {"source": "nuscenes", "split": "val", "samples": 944}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 1.3026,
+   "datasets": [
+    {"source": "nuscenes", "split": "train", "samples": 35685},
+    {"source": "nuscenes", "split": "val", "samples": 957}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "nuscenes", "split": "train", "samples": 705},
+    {"source": "nuscenes", "split": "val", "samples": 54}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.9756,
+   "datasets": [
+    {"source": "objectron", "split": "train", "samples": 38258},
+    {"source": "objectron", "split": "val", "samples": 1469}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.9914,
+   "datasets": [
+    {"source": "objectron", "split": "train", "samples": 35652},
+    {"source": "objectron", "split": "val", "samples": 1188}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0183,
+   "datasets": [
+    {"source": "objectron", "split": "train", "samples": 862},
+    {"source": "objectron", "split": "val", "samples": 97}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 1.0594,
+   "datasets": [
+    {"source": "sunrgbd", "split": "train", "samples": 22829},
+    {"source": "sunrgbd", "split": "val", "samples": 954}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 3.1678,
+   "datasets": [
+    {"source": "sunrgbd", "split": "train", "samples": 16296},
+    {"source": "sunrgbd", "split": "val", "samples": 446}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0183,
+   "datasets": [
+    {"source": "sunrgbd", "split": "train", "samples": 750},
+    {"source": "sunrgbd", "split": "val", "samples": 50}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.0121,
+   "datasets": [
+    {"source": "waymo", "split": "train", "samples": 956}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0122,
+   "datasets": [
+    {"source": "waymo", "split": "train", "samples": 378}
+   ]
+  },
+  {
+   "task": "referring",
+   "effective_epochs": 0.0182,
+   "datasets": [
+    {"source": "waymo", "split": "train", "samples": 258}
+   ]
+  },
+  {
+   "task": "category",
+   "effective_epochs": 0.0119,
+   "datasets": [
+    {"source": "wilddet3d", "split": "train_essential", "samples": 7833}
+   ]
+  },
+  {
+   "task": "visual_prompt",
+   "effective_epochs": 0.0434,
+   "datasets": [
+    {"source": "wilddet3d", "split": "train_essential", "samples": 4468}
+   ]
+  }
+ ]
+}

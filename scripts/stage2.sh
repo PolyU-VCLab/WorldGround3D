@@ -5,7 +5,7 @@
 #   bash scripts/stage2.sh [RECIPE_OR_META] [RUN_DIR] [SIDECAR_DIR] [-- extra train.py args]
 #
 # Examples:
-#   bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
+#   bash scripts/stage2.sh stage2 runs/stage2 /path/to/sidecar
 #   WORLDGROUND3D_TRAINING_META=/path/to/data/data_3d/posttrain/annotations.json WORLDGROUND3D_SIDECAR=/path/to/sidecar \
 #     RUN_DIR=runs/stage2 bash scripts/stage2.sh
 set -euo pipefail
@@ -13,8 +13,10 @@ set -euo pipefail
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 if [[ $# -gt 0 && "$1" != --* ]]; then
   if [[ -f "$1" ]]; then
-    export WORLDGROUND3D_TRAINING_META="$1"
+    WORLDGROUND3D_TRAINING_META="$(realpath -s -- "$1")"
+    export WORLDGROUND3D_TRAINING_META
   else
+    unset WORLDGROUND3D_TRAINING_META
     export RECIPE="$1"
   fi
   shift
@@ -29,6 +31,7 @@ if [[ $# -gt 0 && "$1" != --* ]]; then
 fi
 
 : "${WORLDGROUND3D_SIDECAR:?Set WORLDGROUND3D_SIDECAR or pass SIDECAR_DIR as the 3rd argument}"
+export RECIPE="${RECIPE:-stage2}"
 source "$repo/scripts/env.sh"
 cd "$repo"
 export TRAIN_CONFIG="$repo/configs/stage2.py"

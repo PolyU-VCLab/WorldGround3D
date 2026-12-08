@@ -58,6 +58,12 @@ def _resolve(spec: str, presets: Path) -> Path:
 # Run, data and schedule.
 JOB_NAME = _env("JOB_NAME", "training")
 RECIPE_PATH = _resolve(_env("WORLDGROUND3D_TRAINING_META", _env("RECIPE", "main")), _REPO_ROOT / "recipes")
+RECIPE_META = read_recipe(RECIPE_PATH)
+if RECIPE_META.get("sampling_mode") == "frozen":
+    _training = RECIPE_META.get("training", {})
+    for _field, _setting in (("learning_rate", "LR"), ("min_lr_ratio", "MIN_LR_RATIO"), ("warmup_steps", "WARMUP_STEPS")):
+        if _field in _training:
+            _STAGE_DEFAULTS[_setting] = _training[_field]
 MODEL_CONFIG_PATH = _resolve(_env("MODEL_CONFIG", "worldground3d"), _REPO_ROOT / "configs" / "models")
 DATA_ROOT = Path(_env("GROUNDING_TRAINING_DATA_ROOT", str(_REPO_ROOT / "data" / "data_3d"))).expanduser()
 RUN_DIR = Path(_env("RUN_DIR", str(_REPO_ROOT / "runs" / JOB_NAME)))
@@ -112,7 +118,6 @@ _MODEL_ENV = {
 # =============================================================================
 # Derived values and validation
 # =============================================================================
-RECIPE_META = read_recipe(RECIPE_PATH)
 GROUNDVERSE_TRAIN_ROWS = recipe_size(RECIPE_META)
 _rows = _env("GROUNDVERSE_TRAIN_ROWS", GROUNDVERSE_TRAIN_ROWS, int)
 _check(_rows == GROUNDVERSE_TRAIN_ROWS, "GROUNDVERSE_TRAIN_ROWS does not match recipe rows: "

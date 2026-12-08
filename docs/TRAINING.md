@@ -23,20 +23,22 @@ Training resizes to a 1024×1024 canvas with aspect-preserving scale jitter `0.7
 
 ## Data recipes
 
-Select a recipe with `RECIPE=main|ablation`, or pass any explicit `WORLDGROUND3D_TRAINING_META=/path/to/recipe.json`.
+Select a recipe by name with `RECIPE=main`, `RECIPE=ablation`, or `RECIPE=stage2`. To pass a file directly, set `WORLDGROUND3D_TRAINING_META=/path/to/recipe.json`.
 
-Each recipe is one JSON file: shared settings in `defaults`, one inline entry per task with its `repeat`, and the expected row and step `budget`. Category negative-sampling pools live in the shared [`recipes/category_pools.json`](../recipes/category_pools.json) and are referenced by `"<source>/<split>"`. The recipe identity stored in sampler checkpoints is the SHA-256 of the expanded recipe content.
+Each recipe is one JSON file with a row and step `budget` and a `tasks` array grouped by source and split. Stage 1 uses task repeats and shared defaults to build its mixture. Its category pools are keyed by `"<source>/<split>"`. Stage 2 uses `sampling_mode: "frozen"` and records the number of draws from each partition in `samples`. The loader checks those counts against the published index. Sampler checkpoints use the expanded recipe SHA-256 for Stage 1 and the annotation SHA-256 for Stage 2. [Shared category pools](../recipes/category_pools.json)
 
 | Recipe | Path | Expanded rows | Padded rows | Purpose |
 |:--|:--|--:|--:|:--|
-| `main` (default) | [`recipes/main.json`](../recipes/main.json) | 45,199,072 | 45,199,360 | Main multi-task mixture ([per-source mixture](#main-recipe)) |
+| `main` (Stage 1 default) | [`recipes/main.json`](../recipes/main.json) | 45,199,072 | 45,199,360 | Main multi-task mixture ([per-source mixture](#main-recipe)) |
 | `ablation` | [`recipes/ablation.json`](../recipes/ablation.json) | 4,475,062 | 4,475,392 | 10% ablation mixture: `fraction: 0.1` keeps a deterministic, seeded subset of every partition |
+| `stage2` (Stage 2 default) | [`recipes/stage2.json`](../recipes/stage2.json) | 512,000 | 512,000 | Pre-selected 3D samples in the published annotation index |
 
 Validate a recipe from metadata only, or against a local dataset root:
 
 ```bash
 python tools/check_recipe.py --recipe main --metadata-only
 python tools/check_recipe.py --recipe ablation --data-root /path/to/data/data_3d
+python tools/check_recipe.py --recipe stage2 --data-root /path/to/data/data_3d
 ```
 
 ### Main recipe
@@ -93,7 +95,7 @@ export HF_HOME=/path/to/huggingface/cache
 
 To try the pipeline first, download a single partition with `--include 'data/kitti/val/**'`; the [data card](https://huggingface.co/datasets/VCLab-PolyU/WorldGround3D-Data) describes the layout and the standalone reader.
 
-Both recipes require the public package release `worldground3d_waymo_camera_v2_20261026` (`PACKAGE.json` SHA-256 `b7730c765c3a5d0166cf9a9a017215528518a2faeb26753b08e9933d19336455`).
+All three recipes use the public package release `worldground3d_waymo_camera_v2_20261026` (`PACKAGE.json` SHA-256 `b7730c765c3a5d0166cf9a9a017215528518a2faeb26753b08e9933d19336455`).
 
 **Waymo camera eligibility.** Waymo v2 keeps previously eligible FRONT-image targets with positive top-LiDAR point counts and a nonempty `most_visible_camera_name`. Geometry is unchanged from the unfiltered package: original FRONT-synchronized boxes where selected, original native LiDAR fallback otherwise.
 
@@ -118,14 +120,15 @@ The released model trained stage 1 for one recipe epoch at global batch 1,024 (c
 
 ### Stage 2
 
-Stage 2 fine-tunes a stage-1 sidecar. `configs/stage2.py` inherits the model preset directly from `<SIDECAR>/worldground3d_config.json`, defaults to the released stage-2 setting (`LR=2e-6`, `MIN_LR_RATIO=0.1`, `WARMUP_STEPS=100`), and accepts either a recipe or a frozen-record file (the dataset detects the format):
+Stage 2 fine-tunes a stage-1 sidecar and reads its model configuration from `<SIDECAR>/worldground3d_config.json`. The `stage2` recipe uses `LR=2e-6`, `MIN_LR_RATIO=0.1`, and `WARMUP_STEPS=100`. Set these environment variables to override the recipe defaults. The example uses one node with eight GPUs at global batch 256.
 
 ```bash
 export GROUNDING_TRAINING_DATA_ROOT=/path/to/data/data_3d
-bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar
+export NPROC_PER_NODE=8 MICRO_BSZ=16 GRADIENT_ACCUMULATION=2
+bash scripts/stage2.sh stage2 runs/stage2 /path/to/sidecar
 ```
 
-The data download includes `posttrain/annotations.json` and its two index files. Pass the JSON directly to `scripts/stage2.sh` and keep the index files beside it. The schedule draws **512,000 samples** from 15 3D sources, excludes 2D-only sources, and runs for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). The launch settings are in `posttrain/setting.env`. See the [per-source breakdown](../recipes/stage2.jsonl).
+The recipe opens `posttrain/annotations.json` under `GROUNDING_TRAINING_DATA_ROOT`, with its two index files beside it. Passing `bash scripts/stage2.sh /path/to/data/data_3d/posttrain/annotations.json runs/stage2 /path/to/sidecar` uses the same records and order. The published schedule draws **512,000 samples** from 15 3D sources and runs for 2,000 steps at global batch 256 (2 nodes × 8 GPUs × micro-batch 16). The launch settings are in `posttrain/setting.env`. [Per-source counts](../recipes/stage2.json)
 
 To reproduce these three files from the source lists, optionally run `python /path/to/data/data_3d/posttrain/prepare.py --output-dir <new-directory>`.
 
@@ -163,6 +166,6 @@ export RUN_DIR=/path/to/new/training-run
 bash scripts/submit_stage.sh            # STAGE=1 by default
 ```
 
-For stage 2 on the cluster, pass `STAGE=2`, `WORLDGROUND3D_SIDECAR=/path/to/sidecar`, and `WORLDGROUND3D_TRAINING_META=/path/to/data/data_3d/posttrain/annotations.json`. Fresh submissions require an empty `RUN_DIR`; to resume an interrupted run, set `REQUIRE_FRESH_RUN=0`.
+For Stage 2 on the cluster, set `STAGE=2`, `RECIPE=stage2`, `GROUNDING_TRAINING_DATA_ROOT=/path/to/data/data_3d`, and `WORLDGROUND3D_SIDECAR=/path/to/sidecar`. Use `NNODES=2 NPROC_PER_NODE=8 MICRO_BSZ=16 GRADIENT_ACCUMULATION=1` for the published launch. Fresh submissions require an empty `RUN_DIR`. To resume an interrupted run, set `REQUIRE_FRESH_RUN=0`.
 
 After training, export a distributed checkpoint for inference with `python tools/evaluate_worldground3d.py --export-only`. The export includes the Qwen files in `backbone/`, the trainable weights, the configuration, and the public v1 manifest; the loader requires a `worldground3d-sidecar-v1` manifest.
